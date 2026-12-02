@@ -22,7 +22,7 @@
   .deg { font-variant-numeric:tabular-nums; font-size:14px; color:var(--muted); margin-top:16px; }
   .bar { height:4px; background:var(--line); border-radius:2px; margin-top:8px; max-width:240px; overflow:hidden; }
   .bar i { display:block; height:100%; width:0; background:var(--red); }
-  .frames { position:relative; height:min(82vh,820px); aspect-ratio:1248/1664; max-width:100%; justify-self:center; }
+  .frames { position:relative; height:min(82vh,820px); width:100%; }
   .frames canvas { position:absolute; inset:0; width:100%; height:100%; }
   .load { position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:13px; color:var(--muted); }
   .outro { padding:64px max(5vw,16px); text-align:center; color:var(--muted); border-top:1px solid var(--line); }
@@ -54,7 +54,6 @@
   // drawImage, sem o navegador descartar/redecodificar imagens, então não pisca.
   const FRAMES = 36;          // 1.webp ... 36.webp em /img/<produto>/
   const TURNS = 1;            // voltas completas por seção
-  const W0 = 1248, H0 = 1664; // tamanho original dos frames
 
   const sections = [...document.querySelectorAll('.product')].map(sec => {
     const key = sec.dataset.key;
@@ -91,11 +90,13 @@
   function draw(s) {
     const f = s.frames[s.want] ? s.want : nearest(s, s.want);
     if (f < 0 || f === s.shown) return;
-    const c = s.canvas, k = Math.min(c.width / W0, c.height / H0);
-    const w = W0 * k, h = H0 * k;
+    const img = s.frames[f], c = s.canvas;
+    // usa a proporção real do frame (o Mini é horizontal, as ATMs são verticais)
+    const k = Math.min(c.width / img.width, c.height / img.height);
+    const w = img.width * k, h = img.height * k;
     s.ctx.clearRect(0, 0, c.width, c.height);
     s.ctx.imageSmoothingQuality = 'high';
-    s.ctx.drawImage(s.frames[f], (c.width - w) / 2, (c.height - h) / 2, w, h);
+    s.ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
     s.shown = f;
   }
 
