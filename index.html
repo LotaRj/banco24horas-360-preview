@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banco24Horas 360 scroll</title>
+<style>
+  :root { --bg:#ffffff; --ink:#16181b; --muted:#5b636c; --red:#e30613; --line:#e2e5e9; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow-x:clip; }
+  .intro { min-height:70vh; display:flex; flex-direction:column; justify-content:center; padding:48px max(5vw,16px); max-width:1240px; margin:0 auto; }
+  .intro h1 { font-size:clamp(32px,5vw,56px); line-height:1.05; letter-spacing:-.02em; margin:0 0 12px; }
+  .intro p { color:var(--muted); max-width:56ch; margin:0 0 8px; }
+  .intro a { color:var(--red); }
+  .hint { margin-top:24px; font-weight:600; }
+  .product { height:300vh; position:relative; border-top:1px solid var(--line); }
+  .stage { position:sticky; top:0; height:100vh; height:100svh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:24px; padding:24px max(5vw,16px); max-width:1240px; margin:0 auto; }
+  .label h2 { font-size:clamp(28px,4vw,48px); line-height:1.05; letter-spacing:-.02em; margin:0 0 8px; }
+  .label p { color:var(--muted); margin:0; }
+  .deg { font-variant-numeric:tabular-nums; font-size:14px; color:var(--muted); margin-top:16px; }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-top:8px; max-width:240px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--red); }
+  .frames { position:relative; height:min(82vh,820px); aspect-ratio:1248/1664; max-width:100%; justify-self:center; }
+  .frames img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; visibility:hidden; }
+  .frames img.on { visibility:visible; }
+  .outro { padding:64px max(5vw,16px); text-align:center; color:var(--muted); border-top:1px solid var(--line); }
+  @media (max-width:760px) {
+    .stage { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); align-items:start; gap:8px; padding-top:20px; }
+    .frames { height:100%; max-height:calc(100svh - 150px); }
+    .deg, .bar { display:none; }
+  }
+</style>
+</head>
+<body>
+<section class="intro">
+  <h1>Banco24Horas em 360°</h1>
+  <p>Teste de giro pelo scroll: role a página e cada máquina dá uma volta completa enquanto fica fixa na tela.</p>
+  <p>36 frames por produto, um a cada 10°. Prévia interna. <a href="/arrastar.html">Versão com arrastar e zoom (cloudimage-360-view)</a></p>
+  <p class="hint">Role para baixo ↓</p>
+</section>
+
+<section class="product" data-key="max" data-name="ATM Max"></section>
+<section class="product" data-key="padrao" data-name="ATM Padrão"></section>
+<section class="product" data-key="mini" data-name="Mini"></section>
+
+<footer class="outro">Fim da prévia. <a href="#" onclick="scrollTo({top:0,behavior:'smooth'});return false">Voltar ao topo</a></footer>
+
+<script>
+{
+  const FRAMES = 36;          // 1.webp ... 36.webp em /img/<produto>/
+  const TURNS = 1;            // voltas completas por seção
+  const sections = [...document.querySelectorAll('.product')].map(sec => {
+    const key = sec.dataset.key;
+    sec.innerHTML =
+      '<div class="stage"><div class="label"><h2></h2><p>Role para girar</p>' +
+      '<div class="deg">0°</div><div class="bar"><i></i></div></div><div class="frames"></div></div>';
+    sec.querySelector('h2').textContent = sec.dataset.name;
+    const box = sec.querySelector('.frames');
+    const imgs = [];
+    for (let i = 1; i <= FRAMES; i++) {
+      const im = new Image();
+      im.src = '/img/' + key + '/' + i + '.webp';
+      im.alt = i === 1 ? sec.dataset.name : '';
+      im.decoding = 'async';
+      box.appendChild(im);
+      imgs.push(im);
+    }
+    imgs[0].classList.add('on');
+    return { sec, imgs, cur: 0, deg: sec.querySelector('.deg'), bar: sec.querySelector('.bar i') };
+  });
+
+  function update() {
+    const vh = innerHeight;
+    sections.forEach(s => {
+      const r = s.sec.getBoundingClientRect();
+      const travel = r.height - vh;
+      const p = Math.min(1, Math.max(0, -r.top / travel));
+      const f = Math.round(p * FRAMES * TURNS) % FRAMES;
+      if (f !== s.cur) {
+        s.imgs[s.cur].classList.remove('on');
+        s.imgs[f].classList.add('on');
+        s.cur = f;
+      }
+      s.deg.textContent = (f * 10) + '°';
+      s.bar.style.width = (p * 100).toFixed(1) + '%';
+    });
+  }
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(() => { update(); ticking = false; }); }
+  }, { passive: true });
+  addEventListener('resize', update);
+  update();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banco24Horas 360 arrastar</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --muted:#5d6670; --line:#e1e4e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:24px 16px 8px; max-width:1280px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; padding:16px; max-width:1280px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .card h2 { font-size:16px; margin:4px 4px 10px; }
+  .cloudimage-360 { width:100%; aspect-ratio:1248/1664; }
+  footer { max-width:1280px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:13px; }
+  code { background:#eaecef; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Banco24Horas · preview 360°</h1>
+  <p>Arraste para girar, use a roda do mouse ou os botões para zoom, e o ícone de tela cheia no canto. Página temporária para revisão interna. <a href="/">Ver versão com giro pelo scroll</a></p>
+</header>
+<main>
+  <section class="card">
+    <h2>ATM Max</h2>
+    <div class="cloudimage-360" data-folder="/img/max/"></div>
+  </section>
+  <section class="card">
+    <h2>ATM Padrão</h2>
+    <div class="cloudimage-360" data-folder="/img/padrao/"></div>
+  </section>
+  <section class="card">
+    <h2>Mini</h2>
+    <div class="cloudimage-360" data-folder="/img/mini/"></div>
+  </section>
+</main>
+<footer>36 frames por produto (10° cada), WebP sem fundo, arquivos <code>1.webp</code> a <code>36.webp</code>. Lib: js-cloudimage-360-view 4.9.5.</footer>
+<script src="/js-cloudimage-360-view.min.js"></script>
+<script>
+  // Mesmas opções do snippet do dev, com 36 frames
+  var opts = {
+    'data-filename-x': '{index}.webp',
+    'data-amount-x': '36',
+    'data-speed': '100',
+    'data-draggable': 'true',
+    'data-swipeable': 'true',
+    'data-drag-speed': '100',
+    'data-autoplay': 'true',
+    'data-autoplay-behavior': 'spin-x',
+    'data-autoplay-reverse': 'true',
+    'data-fullscreen': 'true',
+    'data-zoom-max': '5',
+    'data-zoom-controls': 'true',
+    'data-pinch-zoom': 'true'
+  };
+  document.querySelectorAll('.cloudimage-360').forEach(function (el) {
+    el.setAttribute('data-folder', location.origin + el.getAttribute('data-folder'));
+    Object.keys(opts).forEach(function (k) { el.setAttribute(k, opts[k]); });
+  });
+  window.CI360.initAll(); // no build self-hosted, window.CI360 ja e a instancia
+</script>
+</body>
+</html>
